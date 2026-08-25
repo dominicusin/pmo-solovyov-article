@@ -1,0 +1,21 @@
+name: Build PDF
+on:
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: write}
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          latexmk_use_xelatex: true
+      - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "Автоматическая сборка #${{ github.run_number }}"
+          files: main.pdf
+          body: "PDF собран из коммита ${{ github.sha }}"
